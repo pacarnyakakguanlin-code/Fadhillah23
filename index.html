@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sistem Manajemen Sertifikasi PHPL — Merawan (Hopea mengarawan)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400..700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --cream:#fff8e7;
+    --cream-deep:#FBEFD4;
+    --sky:#8ED3F3;
+    --sky-deep:#6FB9DE;
+    --ink:#2C2A22;
+    --forest:#3E6E52;
+    --forest-deep:#2A4D3A;
+    --bark:#A9744E;
+    --gold:#E8B86D;
+    --clay:#C97B5A;
+    --line:#E7DCC2;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{
+    font-family:'IBM Plex Sans', sans-serif;
+    background:var(--cream);
+    color:var(--ink);
+    -webkit-font-smoothing:antialiased;
+  }
+  .app{ display:flex; min-height:100vh; }
+
+  /* ---------- SIDEBAR ---------- */
+  .spine{
+    width:235px; flex-shrink:0;
+    background:var(--sky);
+    color:var(--forest-deep);
+    display:flex; flex-direction:column;
+    padding:28px 0;
+  }
+  .spine-head{ padding:0 22px 22px; border-bottom:1px solid rgba(42,77,58,0.18); }
+  .spine-head .eyebrow{
+    font-family:'IBM Plex Mono', monospace; font-size:11px; letter-spacing:.14em;
+    color:#fff; text-transform:uppercase; opacity:.85;
+  }
+  .spine-head h1{
+    font-family:'Fraunces', serif; font-weight:600; font-size:24px; line-height:1.18;
+    margin-top:6px; color:var(--forest-deep);
+  }
+  .spine-head .latin{ font-style:italic; font-size:13px; color:#2A4D3A; opacity:.75; margin-top:2px; }
+  .spine-head p{ font-size:12px; color:#264438; margin-top:10px; line-height:1.5; opacity:.9;}
+
+  nav{ margin-top:18px; display:flex; flex-direction:column; }
+  .tab{
+    text-align:left; background:none; border:none; cursor:pointer;
+    color:#2A4D3A; font-family:'IBM Plex Sans', sans-serif; font-size:14px;
+    padding:13px 22px; display:flex; align-items:center; gap:10px;
+    border-left:3px solid transparent; transition:.15s; opacity:.8;
+  }
+  .tab .num{ font-family:'IBM Plex Mono', monospace; font-size:11px; color:var(--forest-deep); }
+  .tab:hover{ background:rgba(255,255,255,0.25); opacity:1; }
+  .tab.active{ background:rgba(255,255,255,0.4); border-left-color:var(--forest-deep); font-weight:600; opacity:1; }
+
+  .spine-foot{ margin-top:auto; padding:18px 22px 0; font-size:11px; color:#2A4D3A; line-height:1.7; opacity:.85;}
+  .spine-foot b{ color:var(--forest-deep); }
+
+  /* ---------- MAIN ---------- */
+  main{ flex:1; padding:36px 44px; max-width:1100px; }
+  .view{ display:none; animation:fade .25s ease; }
+  .view.active{ display:block; }
+  @keyframes fade{ from{opacity:0; transform:translateY(4px);} to{opacity:1; transform:translateY(0);} }
+
+  h2.title{
+    font-family:'Fraunces', serif; font-weight:600; font-size:30px;
+    color:var(--forest-deep); margin-bottom:4px;
+  }
+  .subtitle{ font-size:13.5px; color:#7A6F58; margin-bottom:28px; max-width:660px; line-height:1.6; }
+
+  /* ---------- COVER ---------- */
+  .cover{
+    background:#fff; border:1px solid var(--line); border-radius:10px;
+    padding:0; position:relative; overflow:hidden; display:flex; flex-wrap:wrap;
+  }
+  .cover-text{ flex:1 1 360px; padding:38px 36px; }
+  .cover-art{
+    flex:1 1 280px; background:linear-gradient(180deg, var(--sky) 0%, #BDE6F8 60%, var(--cream-deep) 100%);
+    display:flex; align-items:center; justify-content:center; padding:20px; min-height:300px;
+  }
+  .cover .eyebrow{
+    font-family:'IBM Plex Mono', monospace; font-size:11.5px; letter-spacing:.16em;
+    color:var(--bark); text-transform:uppercase;
+  }
+  .cover h1{
+    font-family:'Fraunces', serif; font-weight:600; font-size:30px; line-height:1.28;
+    color:var(--forest-deep); margin:10px 0 4px; max-width:420px;
+  }
+  .cover .latin{ font-style:italic; color:#9A8F6F; font-size:16px; }
+  .cover-meta{
+    display:grid; grid-template-columns:120px 1fr; gap:8px 18px; margin-top:24px;
+    font-size:13.5px; max-width:460px;
+  }
+  .cover-meta .k{ font-family:'IBM Plex Mono', monospace; font-size:11px; letter-spacing:.08em; text-transform:uppercase; color:#9A8F6F; align-self:center; }
+  .cover-meta .v{ font-weight:500; }
+  .cover hr{ border:none; border-top:1px solid var(--line); margin:24px 0; }
+  .cover .lead{ font-size:13.5px; line-height:1.75; color:#5A5440; max-width:440px; }
+
+  /* ---------- DASHBOARD ---------- */
+  .ring-wrap{ display:flex; gap:40px; align-items:center; flex-wrap:wrap; margin-bottom:32px; }
+  .ring-score{ text-align:center; }
+  .ring-score .big{ font-family:'Fraunces', serif; font-size:54px; font-weight:600; color:var(--forest-deep); }
+  .ring-score .lbl{ font-family:'IBM Plex Mono', monospace; font-size:11px; letter-spacing:.12em; color:#9A8F6F; text-transform:uppercase; }
+
+  .legend{ display:flex; flex-direction:column; gap:9px; font-size:13px; }
+  .legend .row{ display:flex; align-items:center; gap:10px; }
+  .legend .swatch{ width:12px; height:12px; border-radius:2px; flex-shrink:0; }
+  .legend .pct{ font-family:'IBM Plex Mono', monospace; margin-left:auto; color:#7A6F58; }
+
+  .cards{ display:grid; grid-template-columns:repeat(auto-fit, minmax(190px,1fr)); gap:14px; margin-bottom:8px; }
+  .card{
+    background:#fff; border:1px solid var(--line); border-radius:8px;
+    padding:16px 18px; cursor:pointer; transition:transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+  }
+  .card:hover{
+    border-color:var(--sky-deep); transform:scale(1.045) translateY(-2px);
+    box-shadow:0 10px 24px -12px rgba(42,77,58,0.35); z-index:2; position:relative;
+  }
+  .card .ctitle{ font-size:12.5px; color:#7A6F58; margin-bottom:6px; }
+  .card .cval{ font-family:'Fraunces', serif; font-size:24px; font-weight:600; color:var(--forest-deep); }
+  .card .bar{ height:5px; border-radius:3px; background:var(--cream-deep); margin-top:10px; overflow:hidden; }
+  .card .bar i{ display:block; height:100%; background:var(--forest); }
+  .card .hint{ font-family:'IBM Plex Mono', monospace; font-size:10px; color:var(--sky-deep); margin-top:8px; letter-spacing:.05em; text-transform:uppercase; }
+
+  /* ---------- CHECKLIST (read-only) ---------- */
+  .crit{
+    background:#fff; border:1px solid var(--line); border-radius:8px;
+    padding:14px 16px; margin-bottom:10px; display:flex; gap:14px; align-items:flex-start;
+    transition:transform .15s ease, box-shadow .15s ease, border-color .15s ease;
+  }
+  .crit:hover{
+    transform:scale(1.012); border-color:var(--sky-deep);
+    box-shadow:0 8px 20px -14px rgba(42,77,58,0.4);
+  }
+  .crit .dot{
+    width:24px; height:24px; border-radius:50%; flex-shrink:0; display:flex; align-items:center;
+    justify-content:center; font-size:13px; color:#fff; margin-top:1px; font-weight:600;
+  }
+  .crit .dot.yes{ background:var(--forest); }
+  .crit .dot.no{ background:#E3D7B8; color:#A89C7E; }
+  .crit .body{ flex:1; }
+  .crit .ctext{ font-size:14px; line-height:1.5; }
+  .crit.done .ctext{ color:var(--ink); }
+  .crit:not(.done) .ctext{ color:#8A7F66; }
+  .crit .note{
+    margin-top:7px; font-size:12.5px; line-height:1.5; color:#7A6F58;
+    background:var(--cream); border-left:3px solid var(--sky); padding:7px 10px; border-radius:4px;
+  }
+  .crit .tag{
+    font-family:'IBM Plex Mono', monospace; font-size:10.5px; letter-spacing:.06em;
+    background:var(--cream-deep); color:#7A6F58; padding:2px 7px; border-radius:3px; flex-shrink:0;
+  }
+
+  /* ---------- CAR TABLE (read-only) ---------- */
+  table{ width:100%; border-collapse:collapse; background:#fff; border-radius:8px; overflow:hidden; border:1px solid var(--line); }
+  th,td{ text-align:left; padding:10px 12px; font-size:13px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th{ font-family:'IBM Plex Mono', monospace; font-size:10.5px; letter-spacing:.08em; text-transform:uppercase; color:#7A6F58; background:var(--cream-deep); }
+  tr:last-child td{ border-bottom:none; }
+  tr.car-row{ cursor:pointer; transition:background .12s, transform .12s; }
+  tr.car-row:hover{ background:var(--cream-deep); }
+  .badge{
+    font-family:'IBM Plex Mono', monospace; font-size:10.5px; padding:2px 8px; border-radius:10px; color:#fff;
+    display:inline-block;
+  }
+  .badge.mayor{ background:var(--clay); }
+  .badge.minor{ background:var(--gold); color:#5A4317; }
+  .badge.open{ background:#B7AC8E; }
+  .badge.closed{ background:var(--forest); }
+
+  /* ---------- MODAL ---------- */
+  .overlay{
+    position:fixed; inset:0; background:rgba(42,77,58,0.35); backdrop-filter:blur(2px);
+    display:none; align-items:center; justify-content:center; z-index:50; padding:20px;
+  }
+  .overlay.show{ display:flex; }
+  .modal{
+    background:#fff; border-radius:10px; max-width:560px; width:100%;
+    max-height:80vh; overflow-y:auto; padding:28px 30px; position:relative;
+    border:1px solid var(--line); animation:pop .18s ease;
+  }
+  @keyframes pop{ from{ transform:scale(.96); opacity:0;} to{ transform:scale(1); opacity:1;} }
+  .modal h3{ font-family:'Fraunces', serif; font-size:22px; color:var(--forest-deep); margin-bottom:4px; padding-right:30px; }
+  .modal .modal-sub{ font-size:12.5px; color:#9A8F6F; margin-bottom:18px; }
+  .modal .close{
+    position:absolute; top:18px; right:18px; width:30px; height:30px; border-radius:50%;
+    border:1px solid var(--line); background:var(--cream); cursor:pointer; font-size:15px; color:#7A6F58;
+    transition:.15s;
+  }
+  .modal .close:hover{ background:var(--sky); transform:rotate(90deg); color:var(--forest-deep); }
+  .modal .mrow{
+    display:flex; gap:10px; align-items:flex-start; padding:9px 0; border-bottom:1px solid var(--line); font-size:13.5px;
+  }
+  .modal .mrow:last-child{ border-bottom:none; }
+  .modal .dot{ width:18px; height:18px; border-radius:50%; flex-shrink:0; display:flex; align-items:center; justify-content:center; font-size:11px; color:#fff; margin-top:1px;}
+  .modal .dot.yes{ background:var(--forest); }
+  .modal .dot.no{ background:#D8CDAE; color:#9A8F6F; }
+  .modal .mnote{ font-size:11.5px; color:#9A8F6F; margin-top:3px; }
+  .modal-foot{ margin-top:18px; text-align:right; }
+  .btn{
+    background:var(--forest); color:#fff; border:none; border-radius:5px;
+    padding:10px 20px; font-size:13.5px; font-weight:500; cursor:pointer; transition:.15s;
+    font-family:'IBM Plex Sans', sans-serif;
+  }
+  .btn:hover{ background:var(--forest-deep); transform:scale(1.03); }
+
+  .badge-banner{
+    display:inline-flex; align-items:center; gap:8px; background:var(--cream-deep); border:1px solid var(--line);
+    border-radius:20px; padding:6px 14px; font-size:12px; color:#7A6F58; margin-bottom:24px;
+    font-family:'IBM Plex Mono', monospace; letter-spacing:.04em;
+  }
+  .badge-banner b{ color:var(--forest-deep); }
+
+  @media(max-width:760px){
+    .app{ flex-direction:column; }
+    .spine{ width:100%; flex-direction:row; flex-wrap:wrap; padding:18px; }
+    .spine-head{ width:100%; border-bottom:none; padding-bottom:10px;}
+    nav{ flex-direction:row; flex-wrap:wrap; margin-top:8px; }
+    .tab{ border-left:none; border-bottom:3px solid transparent; padding:8px 12px; }
+    .tab.active{ border-left:none; border-bottom-color:var(--forest-deep); }
+    .spine-foot{ display:none; }
+    main{ padding:24px 18px; }
+    .cover{ flex-direction:column; }
+  }
+</style>
+</head>
+<body>
+
+<div class="app">
+
+  <!-- SIDEBAR -->
+  <div class="spine">
+    <div class="spine-head">
+      <div class="eyebrow">Sistem Manajemen Sertifikasi PHPL</div>
+      <h1>Merawan</h1>
+      <div class="latin">Hopea mengarawan</div>
+      <p>Buku kerja kesiapan sertifikasi Pengelolaan Hutan Produksi Lestari (PHPL) untuk unit pengelolaan kayu Merawan.</p>
+    </div>
+    <nav id="nav"></nav>
+    <div class="spine-foot">
+      <b>Tugas UAS Take Home</b><br>
+      Mata Kuliah Sertifikasi Hutan<br>
+      Klik kartu/kriteria untuk melihat detail data.
+    </div>
+  </div>
+
+  <!-- MAIN -->
+  <main>
+
+    <!-- COVER -->
+    <section class="view active" data-view="cover">
+      <div class="cover">
+        <div class="cover-text">
+          <div class="eyebrow">Sistem Manajemen Sederhana</div>
+          <h1>Pengelolaan Kayu Merawan untuk Sertifikasi PHPL</h1>
+          <div class="latin">Hopea mengarawan Miq. — famili Dipterocarpaceae</div>
+
+          <div class="cover-meta">
+            <div class="k">Nama Lokal</div><div class="v">Merawan</div>
+            <div class="k">Nama Ilmiah</div><div class="v">Hopea mengarawan</div>
+            <div class="k">Famili</div><div class="v">Dipterocarpaceae</div>
+            <div class="k">Status IUCN</div><div class="v">Vulnerable (Rentan)</div>
+            <div class="k">Skema</div><div class="v">PHPL &amp; Verifikasi Legalitas Kayu (VLK)</div>
+          </div>
+
+          <hr>
+
+          <p class="lead">
+            Merawan (<i>Hopea mengarawan</i>) adalah pohon famili Dipterocarpaceae yang dapat tumbuh hingga lebih dari 40 meter, ditemukan di hutan hujan campuran dataran rendah Sumatra, Kalimantan, dan Semenanjung Malaya. Karena tergolong rentan akibat penebangan dan konversi lahan, pengelolaannya perlu mengikuti prinsip PHPL agar kelestariannya terjaga sekaligus memenuhi syarat legalitas perdagangan.
+            Halaman ini menampilkan hasil penilaian kesiapan sertifikasi (data tetap/contoh untuk presentasi). Gunakan menu di kiri untuk membuka setiap aspek, dan klik kartu atau baris tabel untuk melihat rincian.
+          </p>
+        </div>
+        <div class="cover-art">
+          <svg viewBox="0 0 300 360" width="100%" height="100%" style="max-width:300px;">
+            <ellipse cx="150" cy="345" rx="120" ry="10" fill="#2A4D3A" opacity="0.12"/>
+            <rect x="142" y="160" width="16" height="180" rx="4" fill="#A9744E"/>
+            <path d="M150 340 L120 360 M150 340 L180 360 M150 320 L110 345 M150 320 L190 345" stroke="#8C5E3C" stroke-width="6" stroke-linecap="round" fill="none"/>
+            <g>
+              <ellipse cx="150" cy="120" rx="105" ry="100" fill="#3E6E52"/>
+              <ellipse cx="95" cy="95" rx="60" ry="58" fill="#4F8366"/>
+              <ellipse cx="205" cy="100" rx="65" ry="62" fill="#4F8366"/>
+              <ellipse cx="150" cy="60" rx="70" ry="55" fill="#5E9876"/>
+              <ellipse cx="120" cy="150" rx="55" ry="48" fill="#345E45"/>
+              <ellipse cx="195" cy="155" rx="58" ry="50" fill="#345E45"/>
+              <circle cx="105" cy="80" r="6" fill="#E8B86D" opacity="0.85"/>
+              <circle cx="175" cy="65" r="5" fill="#E8B86D" opacity="0.85"/>
+              <circle cx="200" cy="125" r="6" fill="#E8B86D" opacity="0.85"/>
+              <circle cx="130" cy="130" r="4.5" fill="#E8B86D" opacity="0.85"/>
+              <circle cx="215" cy="85" r="4" fill="#E8B86D" opacity="0.7"/>
+            </g>
+            <text x="150" y="358" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" fill="#2A4D3A" opacity="0.55">Hopea mengarawan</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- DASHBOARD -->
+    <section class="view" data-view="dashboard">
+      <h2 class="title">Ringkasan Kesiapan Sertifikasi</h2>
+      <p class="subtitle">Lingkaran di bawah menggambarkan hasil penilaian tiap aspek seperti lingkaran tahun pada batang kayu Merawan. Klik salah satu kartu untuk melihat rincian kriteria pada aspek tersebut.</p>
+
+      <div class="ring-wrap">
+        <svg id="ringSvg" width="220" height="220" viewBox="0 0 220 220"></svg>
+        <div class="ring-score">
+          <div class="big" id="overallScore">0%</div>
+          <div class="lbl">Skor Kesiapan Keseluruhan</div>
+        </div>
+        <div class="legend" id="legend"></div>
+      </div>
+
+      <div class="cards" id="aspectCards"></div>
+    </section>
+
+    <!-- ASPECT VIEWS -->
+    <section class="view" data-view="prasyarat">
+      <h2 class="title">Aspek Prasyarat &amp; Legalitas</h2>
+      <div class="badge-banner" id="badge-prasyarat"></div>
+      <p class="subtitle">Kelembagaan, perizinan, dan tata batas areal kerja unit pengelolaan Merawan sebagai dasar legal pengelolaan hutan.</p>
+      <div id="list-prasyarat"></div>
+    </section>
+
+    <section class="view" data-view="produksi">
+      <h2 class="title">Aspek Produksi</h2>
+      <div class="badge-banner" id="badge-produksi"></div>
+      <p class="subtitle">Penataan areal kerja, realisasi panen kayu Merawan, dan penerapan teknik silvikultur ramah lingkungan.</p>
+      <div id="list-produksi"></div>
+    </section>
+
+    <section class="view" data-view="ekologi">
+      <h2 class="title">Aspek Ekologi</h2>
+      <div class="badge-banner" id="badge-ekologi"></div>
+      <p class="subtitle">Perlindungan kawasan lindung, keanekaragaman hayati, dan pengelolaan dampak lingkungan di sekitar tegakan Merawan.</p>
+      <div id="list-ekologi"></div>
+    </section>
+
+    <section class="view" data-view="sosial">
+      <h2 class="title">Aspek Sosial</h2>
+      <div class="badge-banner" id="badge-sosial"></div>
+      <p class="subtitle">Hak-hak masyarakat sekitar hutan, kemitraan, penyelesaian konflik, dan hak normatif tenaga kerja.</p>
+      <div id="list-sosial"></div>
+    </section>
+
+    <section class="view" data-view="vlk">
+      <h2 class="title">Verifikasi Legalitas Kayu (VLK)</h2>
+      <div class="badge-banner" id="badge-vlk"></div>
+      <p class="subtitle">Ketertelusuran kayu Merawan dari tunggak hingga produk olahan, serta kepatuhan administrasi penatausahaan hasil hutan.</p>
+      <div id="list-vlk"></div>
+    </section>
+
+    <!-- CAR TABLE -->
+    <section class="view" data-view="car">
+      <h2 class="title">Temuan Audit &amp; CAR</h2>
+      <p class="subtitle">Rekapitulasi temuan ketidaksesuaian (non-conformity) hasil audit beserta Corrective Action Request (CAR), tenggat, dan status penyelesaiannya. Klik baris tabel untuk melihat detail.</p>
+
+      <table id="carTable">
+        <thead>
+          <tr><th>No</th><th>Aspek</th><th>Kategori</th><th>Uraian Temuan</th><th>Tenggat</th><th>Status</th></tr>
+        </thead>
+        <tbody id="carBody"></tbody>
+      </table>
+    </section>
+
+  </main>
+</div>
+
+<!-- MODAL -->
+<div class="overlay" id="overlay">
+  <div class="modal" id="modalBox"></div>
+</div>
+
+<script>
+/* ---------------- DATA TETAP (PRESENTASI, TIDAK DAPAT DIUBAH) ---------------- */
+const ASPECTS = {
+  prasyarat: { label:"Prasyarat & Legalitas", color:"#3E6E52", target:"list-prasyarat", items:[
+    { text:"Izin Usaha Pemanfaatan Hasil Hutan Kayu (IUPHHK) untuk areal tegakan Merawan sah dan masih berlaku", done:true,  note:"SK IUPHHK-HA berlaku hingga 2034, terverifikasi pada audit awal." },
+    { text:"Rencana Kerja Usaha (RKU) dan Rencana Kerja Tahunan (RKT) telah disahkan", done:true,  note:"RKU periode 2021–2030 dan RKT 2026 telah disahkan oleh dinas terkait." },
+    { text:"Tata batas areal kerja jelas di lapangan dan tidak ada konflik batas", done:true,  note:"Tata batas temu gelang telah dilaksanakan, dipertegas dengan papan batas." },
+    { text:"Tenaga teknis bersertifikat (Ganis PHPL) tersedia sesuai kebutuhan", done:true,  note:"Tersedia Ganis Canhut, Nenhut, Binhut, dan PKB-R sesuai kebutuhan minimum." },
+    { text:"Visi, misi, dan tujuan pengelolaan lestari Merawan ditetapkan dan disosialisasikan", done:true,  note:"Visi-misi tertuang dalam RKU dan telah disosialisasikan kepada karyawan dan masyarakat sekitar." },
+  ]},
+  produksi: { label:"Produksi", color:"#A9744E", target:"list-produksi", items:[
+    { text:"Penataan areal kerja sesuai fungsi (blok tebangan, blok tanaman Merawan, kawasan lindung)", done:true,  note:"Peta kerja menunjukkan pembagian blok RKT, blok tanaman, dan kawasan lindung secara jelas." },
+    { text:"Realisasi produksi kayu Merawan tahun berjalan sesuai dengan rencana RKT", done:true,  note:"Realisasi produksi RKT 2025 tercapai 92% dari rencana volume tebangan." },
+    { text:"Penerapan teknik pemanenan ramah lingkungan (Reduced Impact Logging)", done:false, note:"Penerapan RIL belum konsisten di seluruh petak tebang; pelatihan operator chainsaw belum merata." },
+    { text:"Tingkat kerusakan tegakan tinggal akibat pemanenan terkendali", done:true,  note:"Hasil monitoring menunjukkan tingkat kerusakan tegakan tinggal di bawah ambang batas (≤15%)." },
+    { text:"Petak ukur permanen (PSP) untuk pengukuran riap tegakan Merawan terpelihara", done:true,  note:"PSP terpasang pada 4 klaster dan diukur secara periodik setiap tahun." },
+  ]},
+  ekologi: { label:"Ekologi", color:"#6FB9DE", target:"list-ekologi", items:[
+    { text:"Kawasan lindung (sempadan sungai, KPPN, dll) di sekitar tegakan Merawan dikelola sesuai peruntukannya", done:true,  note:"Sempadan sungai dan Kawasan Pelestarian Plasma Nutfah (KPPN) telah ditata batas dan dipasang tanda." },
+    { text:"Identifikasi flora dan fauna dilindungi serta tindakan perlindungannya tersedia", done:false, note:"Daftar flora-fauna dilindungi tersedia, namun SOP penanganan perjumpaan satwa belum disahkan." },
+    { text:"Pengelolaan dan pemantauan dampak lingkungan (air, tanah, erosi) dilaksanakan", done:true,  note:"Pemantauan kualitas air sungai dilakukan setiap semester, hasil masih dalam baku mutu." },
+    { text:"Sistem pencegahan dan penanggulangan kebakaran hutan tersedia dan berfungsi", done:true,  note:"Tim Regu Pemadam Kebakaran (RPK) terbentuk, menara pantau dan peralatan tersedia." },
+    { text:"Pemantauan status konservasi Merawan (kategori Rentan/Vulnerable) dilakukan secara berkala", done:false, note:"Belum ada laporan pemantauan populasi pohon induk Merawan tahun terakhir." },
+  ]},
+  sosial: { label:"Sosial", color:"#C97B5A", target:"list-sosial", items:[
+    { text:"Hak-hak masyarakat adat dan lokal di sekitar areal diidentifikasi dan diakui", done:true,  note:"Peta sosial dan identifikasi hak-hak masyarakat sekitar telah disusun bersama tokoh desa." },
+    { text:"Persetujuan atas dasar informasi awal tanpa paksaan (PADIATAPA/FPIC) diterapkan", done:true,  note:"Konsultasi publik dan berita acara persetujuan tersedia untuk kegiatan RKT 2026." },
+    { text:"Program kemitraan dan pemberdayaan masyarakat sekitar areal Merawan berjalan", done:true,  note:"Program kemitraan kehutanan dan bantuan sarana ekonomi desa berjalan setiap tahun." },
+    { text:"Mekanisme penyelesaian konflik sosial terdokumentasi dan berfungsi", done:false, note:"SOP penyelesaian konflik sudah ada, namun belum diuji pada kasus nyata; perlu simulasi/sosialisasi ulang." },
+    { text:"Hak normatif tenaga kerja (K3, upah, kebebasan berserikat) terpenuhi", done:true,  note:"Upah sesuai UMK, APD tersedia, dan serikat pekerja terbentuk dan aktif." },
+  ]},
+  vlk: { label:"Legalitas Kayu (VLK)", color:"#E8B86D", target:"list-vlk", items:[
+    { text:"Dokumen LHP dan SKSHHK untuk kayu Merawan lengkap dan sesuai realisasi produksi", done:true,  note:"LHP dan SKSHHK tersedia dan terinput pada SIPUHH untuk seluruh petak tebang." },
+    { text:"Sistem ketertelusuran (Chain of Custody) bahan baku hingga produk berjalan", done:true,  note:"Penandaan log dan catatan mutasi kayu dari TPK hutan ke TPK antara terdokumentasi rapi." },
+    { text:"Pembayaran PSDH/DR dan PNBP sesuai dengan realisasi penebangan", done:true,  note:"Bukti pembayaran PSDH dan DR sesuai LHP tersedia dan dapat diverifikasi." },
+    { text:"Pemenuhan standar K3 dan pengelolaan lingkungan di unit pengolahan", done:true,  note:"Unit pengolahan memiliki dokumen lingkungan dan perlengkapan K3 sesuai standar." },
+    { text:"Dokumen V-Legal diterbitkan untuk produk Merawan yang akan diekspor", done:false, note:"Pengajuan V-Legal untuk batch ekspor terbaru masih dalam proses verifikasi LV-LK." },
+  ]},
+};
+
+const CARS = [
+  { id:1, aspect:"Produksi", category:"minor", desc:"Penerapan Reduced Impact Logging (RIL) belum konsisten pada seluruh petak tebang RKT 2026.", action:"Melaksanakan pelatihan ulang operator chainsaw dan supervisi pelaksanaan RIL di lapangan.", deadline:"2026-09-30", status:"open" },
+  { id:2, aspect:"Ekologi", category:"mayor", desc:"Belum tersedia SOP penanganan perjumpaan satwa dilindungi yang disahkan oleh manajemen.", action:"Menyusun dan mengesahkan SOP penanganan satwa dilindungi serta melakukan sosialisasi kepada seluruh karyawan lapangan.", deadline:"2026-08-15", status:"open" },
+  { id:3, aspect:"Sosial", category:"minor", desc:"Mekanisme penyelesaian konflik sosial belum pernah diuji melalui simulasi atau kasus nyata.", action:"Melakukan simulasi penyelesaian konflik bersama perwakilan masyarakat dan mendokumentasikan hasilnya.", deadline:"2026-07-20", status:"closed" },
+  { id:4, aspect:"VLK", category:"minor", desc:"Dokumen V-Legal untuk batch ekspor produk Merawan terbaru masih dalam proses verifikasi.", action:"Melengkapi data pendukung yang diminta LV-LK dan memantau proses penerbitan V-Legal.", deadline:"2026-07-05", status:"open" },
+  { id:5, aspect:"Ekologi", category:"minor", desc:"Belum ada laporan pemantauan populasi pohon induk Merawan untuk tahun berjalan.", action:"Melaksanakan inventarisasi pohon induk Merawan dan menyusun laporan pemantauan tahunan.", deadline:"2026-10-01", status:"open" },
+];
+
+/* ---------------- NAV ---------------- */
+const views = [
+  {id:"cover", num:"00", label:"Sampul"},
+  {id:"dashboard", num:"01", label:"Ringkasan"},
+  {id:"prasyarat", num:"02", label:"Prasyarat & Legalitas"},
+  {id:"produksi",  num:"03", label:"Produksi"},
+  {id:"ekologi",   num:"04", label:"Ekologi"},
+  {id:"sosial",    num:"05", label:"Sosial"},
+  {id:"vlk",       num:"06", label:"Legalitas Kayu (VLK)"},
+  {id:"car",       num:"07", label:"Temuan & CAR"},
+];
+const nav = document.getElementById("nav");
+views.forEach(v=>{
+  const b = document.createElement("button");
+  b.className = "tab" + (v.id==="cover" ? " active" : "");
+  b.dataset.view = v.id;
+  b.innerHTML = `<span class="num">${v.num}</span> ${v.label}`;
+  b.addEventListener("click", ()=>switchView(v.id));
+  nav.appendChild(b);
+});
+function switchView(id){
+  document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("active", t.dataset.view===id));
+  document.querySelectorAll(".view").forEach(s=>s.classList.toggle("active", s.dataset.view===id));
+}
+
+/* ---------------- CHECKLISTS (read-only) ---------------- */
+function pctOf(key){
+  const items = ASPECTS[key].items;
+  const done = items.filter(r=>r.done).length;
+  return Math.round((done/items.length)*100);
+}
+function renderChecklists(){
+  Object.entries(ASPECTS).forEach(([key, aspect])=>{
+    const container = document.getElementById(aspect.target);
+    container.innerHTML = "";
+    aspect.items.forEach((row, i)=>{
+      const div = document.createElement("div");
+      div.className = "crit" + (row.done ? " done" : "");
+      div.innerHTML = `
+        <div class="dot ${row.done?'yes':'no'}">${row.done ? '✓' : '!'}</div>
+        <div class="body">
+          <div class="ctext">${row.text}</div>
+          <div class="note">${row.note}</div>
+        </div>
+        <div class="tag">${key.toUpperCase()}-${String(i+1).padStart(2,"0")}</div>
+      `;
+      container.appendChild(div);
+    });
+
+    const doneCount = aspect.items.filter(r=>r.done).length;
+    document.getElementById("badge-"+key).innerHTML =
+      `Hasil Penilaian: <b>${doneCount}/${aspect.items.length} kriteria terpenuhi (${pctOf(key)}%)</b>`;
+  });
+}
+
+/* ---------------- DASHBOARD ---------------- */
+function renderDashboard(){
+  const keys = Object.keys(ASPECTS);
+  const pcts = keys.map(pctOf);
+  const overall = Math.round(pcts.reduce((a,b)=>a+b,0)/pcts.length);
+  document.getElementById("overallScore").textContent = overall + "%";
+
+  const svg = document.getElementById("ringSvg");
+  const cx=110, cy=110, baseR=100, gap=15.5, sw=11;
+  let html = "";
+  keys.forEach((key,i)=>{
+    const r = baseR - i*gap;
+    const c = 2*Math.PI*r;
+    const pct = pcts[i];
+    const dash = c*(pct/100);
+    html += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#F0E6CB" stroke-width="${sw}"/>`;
+    html += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${ASPECTS[key].color}" stroke-width="${sw}"
+              stroke-dasharray="${dash} ${c-dash}" stroke-linecap="round"
+              transform="rotate(-90 ${cx} ${cy})" />`;
+  });
+  svg.innerHTML = html;
+
+  const legend = document.getElementById("legend");
+  legend.innerHTML = "";
+  keys.forEach((key,i)=>{
+    const row = document.createElement("div");
+    row.className = "row";
+    row.innerHTML = `<span class="swatch" style="background:${ASPECTS[key].color}"></span>
+      ${ASPECTS[key].label} <span class="pct">${pcts[i]}%</span>`;
+    legend.appendChild(row);
+  });
+
+  const cards = document.getElementById("aspectCards");
+  cards.innerHTML = "";
+  keys.forEach((key,i)=>{
+    const card = document.createElement("div");
+    card.className = "card";
+    const doneCount = ASPECTS[key].items.filter(r=>r.done).length;
+    card.innerHTML = `
+      <div class="ctitle">${ASPECTS[key].label}</div>
+      <div class="cval">${doneCount}/${ASPECTS[key].items.length} kriteria — ${pcts[i]}%</div>
+      <div class="bar"><i style="width:${pcts[i]}%; background:${ASPECTS[key].color}"></i></div>
+      <div class="hint">Klik untuk lihat detail →</div>
+    `;
+    card.addEventListener("click", ()=>openAspectModal(key));
+    cards.appendChild(card);
+  });
+}
+
+/* ---------------- MODAL ---------------- */
+const overlay = document.getElementById("overlay");
+const modalBox = document.getElementById("modalBox");
+
+function openAspectModal(key){
+  const aspect = ASPECTS[key];
+  let body = "";
+  aspect.items.forEach((row)=>{
+    body += `
+      <div class="mrow">
+        <span class="dot ${row.done?'yes':'no'}">${row.done?'✓':''}</span>
+        <div>
+          <div>${row.text}</div>
+          <div class="mnote">${row.note}</div>
+        </div>
+      </div>`;
+  });
+  modalBox.innerHTML = `
+    <button class="close" onclick="closeModal()">✕</button>
+    <h3>${aspect.label}</h3>
+    <div class="modal-sub">${aspect.items.filter(r=>r.done).length} dari ${aspect.items.length} kriteria terpenuhi — ${pctOf(key)}%</div>
+    ${body}
+    <div class="modal-foot"><button class="btn" onclick="closeModal(); switchView('${key}')">Buka Halaman Lengkap</button></div>
+  `;
+  overlay.classList.add("show");
+}
+
+function openCarModal(c){
+  modalBox.innerHTML = `
+    <button class="close" onclick="closeModal()">✕</button>
+    <h3>CAR-${String(c.id).padStart(3,"0")}</h3>
+    <div class="modal-sub">Aspek: ${c.aspect} · Kategori: <span class="badge ${c.category}">${c.category}</span> · Status: <span class="badge ${c.status}">${c.status==="open"?"Terbuka":"Selesai"}</span></div>
+    <div class="mrow"><div><b>Uraian Temuan</b><div class="mnote" style="margin-top:4px; font-size:13px; color:var(--ink);">${c.desc}</div></div></div>
+    <div class="mrow"><div><b>Tindakan Korektif</b><div class="mnote" style="margin-top:4px; font-size:13px; color:var(--ink);">${c.action}</div></div></div>
+    <div class="mrow"><div><b>Tenggat Perbaikan</b><div class="mnote" style="margin-top:4px; font-size:13px; color:var(--ink);">${c.deadline}</div></div></div>
+  `;
+  overlay.classList.add("show");
+}
+
+function closeModal(){ overlay.classList.remove("show"); }
+overlay.addEventListener("click", e=>{ if(e.target===overlay) closeModal(); });
+
+/* ---------------- CAR TABLE (read-only) ---------------- */
+function renderCars(){
+  const body = document.getElementById("carBody");
+  body.innerHTML = "";
+  CARS.forEach(c=>{
+    const tr = document.createElement("tr");
+    tr.className = "car-row";
+    tr.innerHTML = `
+      <td>CAR-${String(c.id).padStart(3,"0")}</td>
+      <td>${c.aspect}</td>
+      <td><span class="badge ${c.category}">${c.category}</span></td>
+      <td>${c.desc}</td>
+      <td>${c.deadline}</td>
+      <td><span class="badge ${c.status}">${c.status==="open"?"Terbuka":"Selesai"}</span></td>
+    `;
+    tr.addEventListener("click", ()=>openCarModal(c));
+    body.appendChild(tr);
+  });
+}
+
+/* ---------------- INIT ---------------- */
+renderChecklists();
+renderDashboard();
+renderCars();
+</script>
+</body>
+</html>
